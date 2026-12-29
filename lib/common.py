@@ -13,12 +13,14 @@ def setup(seconds, sky=(0.25, 0.6, 0.85), samples=32):
     s.render.resolution_x, s.render.resolution_y = 1080, 1920
     s.render.fps = FPS
     s.frame_start, s.frame_end = 1, int(seconds * FPS)
+    # Standard keeps colours bright and captions pure white (default AgX looks washed out)
+    s.view_settings.view_transform = "Standard"
     w = bpy.data.worlds.new("sky")
     s.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (*sky, 1)
-    bg.inputs["Strength"].default_value = 0.7
+    bg.inputs["Strength"].default_value = 0.8
     return s
 
 def material(name, color, rough=0.45):
@@ -34,7 +36,7 @@ def look_at(obj, target):
     obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
 def lights():
-    for loc, power, size in [((4, -4, 6), 700, 3), ((-5, -2, 2), 200, 5), ((0, 5, 4), 500, 2)]:
+    for loc, power, size in [((4, -4, 6), 450, 3), ((-5, -2, 2), 130, 5), ((0, 5, 4), 320, 2)]:
         data = bpy.data.lights.new("area", "AREA")
         data.energy, data.size = power, size
         o = bpy.data.objects.new("area", data)
@@ -78,26 +80,32 @@ def import_model(path, size=2.0, location=(0, 0, 0)):
     root.location = Vector(location) - (lo + hi) / 2 * k
     return root
 
-def captions(cam, items):
-    """items = [(start_sec, end_sec, text)]"""
-    m = bpy.data.materials.new("caption")
+def flat_material(name, color):
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     e = nt.nodes.new("ShaderNodeEmission")
-    e.inputs["Color"].default_value = (1, 1, 1, 1)
+    e.inputs["Color"].default_value = (*color, 1)
     nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
+    return m
+
+def captions(cam, items):
+    """items = [(start_sec, end_sec, text)] - white text with a dark shadow"""
+    white = flat_material("caption", (1, 1, 1))
+    black = flat_material("caption_shadow", (0, 0, 0))
     for a, b, text in items:
-        c = bpy.data.curves.new("t", "FONT")
-        c.body, c.align_x, c.size = text, "CENTER", 0.011
-        c.offset = 0.00015
-        c.materials.append(m)
-        o = bpy.data.objects.new("t", c)
-        bpy.context.scene.collection.objects.link(o)
-        o.parent = cam
-        o.location = (0, -0.035, -0.3)
-        for f, hidden in [(1, True), (int(a * FPS) + 1, False), (int(b * FPS) + 1, True)]:
-            o.hide_render = hidden
-            o.keyframe_insert("hide_render", frame=f)
+        for mat, loc in [(white, (0, -0.035, -0.3)), (black, (0.0004, -0.0354, -0.3003))]:
+            c = bpy.data.curves.new("t", "FONT")
+            c.body, c.align_x, c.size = text, "CENTER", 0.009
+            c.offset = 0.00012
+            c.materials.append(mat)
+            o = bpy.data.objects.new("t", c)
+            bpy.context.scene.collection.objects.link(o)
+            o.parent = cam
+            o.location = loc
+            for f, hidden in [(1, True), (int(a * FPS) + 1, False), (int(b * FPS) + 1, True)]:
+                o.hide_render = hidden
+                o.keyframe_insert("hide_render", frame=f)
 
 def render():
     """args after --: stills | chunk INDEX TOTAL"""
