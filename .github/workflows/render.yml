@@ -1,0 +1,62 @@
+name: Render
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: Scene name (without .py)
+        default: test
+        required: true
+      mode:
+        type: choice
+        options: [stills, full]
+        default: stills
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: ${{ fromJSON(inputs.mode == 'full' && '[0,1,2,3,4]' || '[0]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: .github/workflows/render.yml
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1
+          pip install bpy==4.2.0
+      - env:
+          SCENE: ${{ inputs.scene }}
+          MODE: ${{ inputs.mode }}
+          PART: ${{ matrix.part }}
+        run: |
+          if [ "$MODE" = "stills" ]; then
+            python "scenes/$SCENE.py" -- stills
+          else
+            python "scenes/$SCENE.py" -- chunk "$PART" 5
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: out/*.png
+
+  video:
+    if: inputs.mode == 'full'
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: out
+          merge-multiple: true
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -framerate 24 -i out/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: short.mp4
