@@ -4,12 +4,13 @@
 1. Script: Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below; decide it together with the user.
 2. 3D models: Claude asks the user for .glb models of the main subjects, with search links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds the rest in code.
 3. Audio: Claude gives the upload link https://github.com/sterlingreverse9/3d-shorts/upload/main/audio ; user uploads NAME.mp3 there AND attaches it in chat (Claude needs it in chat for timing). Repo is public.
-4. Video: Claude writes scenes/NAME.py timed to the audio and starts the FULL render directly by writing render.txt (no stills approval unless the user asks). A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
+4. Storyboard: before any code, Claude writes a short shot list (see Graphics playbook) and shows it to the user.
+5. Video: Claude writes scenes/NAME.py timed to the audio, renders one still per key shot, fixes what looks bad, then starts the full render by writing render.txt. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
 If audio/NAME.speed exists (e.g. 1.25), the final video and audio are sped up by that factor.
 
 ## Starting a render
 Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn stills 2` or `popcorn full 3`. Raise NUMBER every time, or the file does not change and nothing starts.
-- stills : 3 frames for approval (only when the user asks)
+- stills : preview frames
 - full : 20 parallel jobs, then one MP4 with audio (in Artifacts)
 Manual start also works: Actions > Render > Run workflow.
 
@@ -31,19 +32,34 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 
 ## Rules
 - 1080x1920, 24 fps
-- One clear subject, close-ups, slow camera push, soft blurred background
+- One clear subject, close-ups, soft blurred background
 - Subjects must look like the real thing; a plain sphere is only for setup tests
 - Captions in Roman Hinglish
 - Only add a scene file; change lib/ only for reusable improvements
 - When an improvement or feedback is final, update the repo and add it under Lessons
 
-## Visual quality bar (from the popcorn short, user rated the graphics as trash)
-Downloaded models + captions + audio is not enough. Claude must add its own work in every scene:
-- A real environment per shot (kitchen, pan and flame, cinema), not an empty dark backdrop
-- Real action that shows the sentence being spoken: deformation, cracking, burst with flying pieces, steam, flame, cross-section with moving parts
-- A new shot or camera move every 2-3 sec, with varied angles (macro, top, inside)
-- Textured, detailed materials and deliberate lighting per shot; no flat single colours
-- Before the full render, show one frame of each key shot (needs a stills list option in render()), even though the earlier rule skips approval for plain re-renders
+## Graphics playbook (mandatory; the popcorn short's graphics were rated trash)
+Models + captions + audio is not a video. The animation and world must be Claude's own work.
+
+**Storyboard first:** one row per spoken sentence: shot, camera angle, what MOVES, environment. If a row shows only a model standing or spinning, redo it. New shot or angle every 2-3 sec.
+
+**Hook (first 3 sec):** start in the middle of the action (something cracking, bursting, rushing at the camera), never a still object.
+
+**Show the sentence:**
+- Heat: visible flame, glowing pan, oil bubbles, rising steam
+- Pressure: object swells and shakes (shape keys), glowing cracks spread, camera shake
+- Burst: shell splits into flying pieces, flash, particles, short slow motion
+- Inside views: cross-section with moving particles, camera flies from outside to inside
+
+**Environment:** every shot has a floor or surface plus background props with depth (kitchen counter, stove, cinema seats). No empty dark backdrop.
+
+**Look:** procedural textures with bump (noise) on every material, subsurface for food and skin, warm key + cool rim light set per shot, bright contrasting colours, motion blur on fast action.
+
+**Camera:** macro push-ins, top view, low angle, orbit, whip moves between shots. Not only a slow push.
+
+**Captions:** max 3-4 words at a time, key word in a colour.
+
+**Check before full render:** render one still per shot (add a frame-list option to render() the first time), look for cut-off subjects, hidden captions, flat or dark frames, and fix them. Full render only after that. Claude cannot run bpy in chat, so the user sends the stills as screenshots.
 
 ## Model licences (must allow monetised videos)
 | file | source link | licence |
@@ -57,6 +73,6 @@ Downloaded models + captions + audio is not enough. Claude must add its own work
 - GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
 - For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
 - Ask the user if more models would help before the full render; they want the best-looking video.
-- Run the full render directly; do not wait for stills approval.
+- Once stills are checked, start the full render without waiting for more approvals.
 - Exit code 139 after the last saved frame = bpy crashing on shutdown; render() now ends with os._exit(0).
-- Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the visual quality bar.
+- Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook.
