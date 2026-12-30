@@ -9,7 +9,6 @@ def setup(seconds, sky=(0.25, 0.6, 0.85), samples=32):
     s.render.engine = "CYCLES"
     s.cycles.samples = samples
     s.cycles.use_denoising = True
-    # keep False: persistent data with animated hide_render can segfault (exit 139)
     s.render.use_persistent_data = False
     s.render.resolution_x, s.render.resolution_y = 1080, 1920
     s.render.fps = FPS
@@ -109,7 +108,7 @@ def captions(cam, items):
                 o.keyframe_insert("hide_render", frame=f)
 
 def render():
-    """args after --: stills | chunk INDEX TOTAL"""
+    """args after --: stills | chunk INDEX TOTAL. Must be the last call: it ends the process."""
     s = bpy.context.scene
     args = sys.argv[sys.argv.index("--") + 1:]
     frames = range(s.frame_start, s.frame_end + 1)
@@ -121,3 +120,7 @@ def render():
         s.frame_set(f)
         s.render.filepath = os.path.abspath(f"out/{f:04d}.png")
         bpy.ops.render.render(write_still=True)
+    # bpy can segfault (exit 139) while Python shuts down, after all frames are saved:
+    # leave at once and skip that cleanup. Errors during rendering still fail the job.
+    sys.stdout.flush()
+    os._exit(0)
