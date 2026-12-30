@@ -29,8 +29,6 @@ def empty(name):
 hull = material("hull", (0.75, 0.33, 0.02), 0.18)
 starch = material("starch", (0.92, 0.83, 0.55), 0.6)
 white = material("puff", (0.93, 0.86, 0.66), 0.85)
-butter = material("butter", (0.9, 0.62, 0.12), 0.6)
-skin = material("skin", (0.55, 0.2, 0.01), 0.35)
 water = material("water", (0.05, 0.35, 0.9), 0.05)
 steam = material("steam", (0.8, 0.82, 0.85), 1.0)
 pan = material("pan", (0.015, 0.015, 0.018), 0.3)
@@ -45,24 +43,20 @@ def kernel_shape(p):
 def kernel(name):
     return mesh_obj(name, hull, kernel_shape)
 
-def lumpy(seed, amp):
-    off = Vector((seed * 3.1, seed * 1.7, seed * 5.3))
-    return lambda p: p * (1 + amp * noise.noise(p * 2.2 + off) + 0.4 * amp * noise.noise(p * 6 + off))
+# popcorn model: "Popcorn" by majdsalman, CC BY 4.0 (see README)
+template = import_model("assets/popcornsmall.glb", size=1.7)
 
 def popcorn(name, seed):
-    """irregular cloud of lobes with a bit of brown hull underneath"""
-    root = empty(name)
+    """copy of the model (shared mesh), turned a different way for each seed"""
     rnd = random.Random(seed)
-    lobes = [(0, 0, 0, 0.5)]
-    for i in range(9):
-        d = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.6, 1))).normalized() * 0.48
-        lobes.append((d.x, d.y, d.z, rnd.uniform(0.26, 0.42)))
-    for i, (x, y, z, r) in enumerate(lobes):
-        f = lumpy(seed + i, 0.28)
-        o = mesh_obj(name + "l", butter if i == 3 else white, lambda p: f(p) * r, sub=4)
-        o.location, o.parent = (x, y, z), root
-    h = mesh_obj(name + "h", skin, lambda p: Vector((p.x * 0.3, p.y * 0.3, p.z * 0.12)), sub=3)
-    h.location, h.parent = (0.1, -0.2, -0.55), root
+    root, turn, hold = empty(name), empty(name + "t"), empty(name + "h")
+    turn.parent, hold.parent = root, turn
+    turn.rotation_euler = (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 6.28))
+    hold.location, hold.scale = template.location, template.scale
+    for ch in template.children:
+        n = ch.copy()
+        S.collection.objects.link(n)
+        n.parent = hold
     return root
 
 # hook and connector
@@ -107,20 +101,15 @@ bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.55, radius2=0.82, depth=1
 c = bpy.context.object
 c.data.materials.append(red)
 c.parent = bucket
-base = popcorn("base", 51)
 for i in range(34):
     a_, r = random.uniform(0, 6.28), 0.68 * math.sqrt(random.random())
-    o = empty("p")
+    o = popcorn("p", 100 + i)
     o.parent = bucket
     o.location = (r * math.cos(a_), r * math.sin(a_), -0.1 + (0.68 - r) * 0.75 + random.uniform(-0.05, 0.08))
     o.scale = (0.3, 0.3, 0.3)
     o.rotation_euler = [random.uniform(0, 6.28) for _ in range(3)]
-    for ch in base.children:
-        n = ch.copy()  # shares mesh data
-        S.collection.objects.link(n)
-        n.parent = o
-for ch in base.children:
-    bpy.data.objects.remove(ch)
+for o in list(template.children) + [template]:
+    bpy.data.objects.remove(o)
 
 # soft background: blurred warm popcorn far behind
 glow = flat_material("glow", (0.55, 0.22, 0.04))
