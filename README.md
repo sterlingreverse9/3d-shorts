@@ -4,14 +4,13 @@
 1. Script: Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below; decide it together with the user.
 2. 3D models: Claude asks the user for .glb models of the main subjects, with search links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds the rest in code.
 3. Audio: Claude gives the upload link https://github.com/sterlingreverse9/3d-shorts/upload/main/audio ; user uploads NAME.mp3 there AND attaches it in chat (Claude needs it in chat for timing). Repo is public.
-4. Storyboard: before any code, Claude writes a short shot list (see Graphics playbook) and shows it to the user.
-5. Video: Claude writes scenes/NAME.py timed to the audio, renders one still per key shot, fixes what looks bad, then starts the full render by writing render.txt. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
+4. Video: Claude plans a shot list (see Graphics playbook), writes scenes/NAME.py timed to the audio and starts the FULL render directly by writing render.txt. No stills step and no approval. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
 If audio/NAME.speed exists (e.g. 1.25), the final video and audio are sped up by that factor.
 
 ## Starting a render
-Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn stills 2` or `popcorn full 3`. Raise NUMBER every time, or the file does not change and nothing starts.
-- stills : preview frames
-- full : 20 parallel jobs, then one MP4 with audio (in Artifacts)
+Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn full 3`. Raise NUMBER every time, or the file does not change and nothing starts.
+- full : 20 parallel jobs, then one MP4 with audio (in Artifacts). Default.
+- stills : preview frames, only if the user asks
 Manual start also works: Actions > Render > Run workflow.
 
 ## Script format
@@ -41,25 +40,34 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 ## Graphics playbook (mandatory; the popcorn short's graphics were rated trash)
 Models + captions + audio is not a video. The animation and world must be Claude's own work.
 
-**Storyboard first:** one row per spoken sentence: shot, camera angle, what MOVES, environment. If a row shows only a model standing or spinning, redo it. New shot or angle every 2-3 sec.
+**Plan first:** one row per spoken sentence: shot, camera angle, what MOVES, environment, tiny details. If a row shows only a model standing or spinning, redo it. New shot or angle every 2-3 sec.
 
 **Hook (first 3 sec):** start in the middle of the action (something cracking, bursting, rushing at the camera), never a still object.
 
 **Show the sentence:**
-- Heat: visible flame, glowing pan, oil bubbles, rising steam
+- Heat: flickering flame, glowing pan, popping oil bubbles, rising steam
 - Pressure: object swells and shakes (shape keys), glowing cracks spread, camera shake
-- Burst: shell splits into flying pieces, flash, particles, short slow motion
+- Burst: shell splits into flying pieces, flash, shockwave ring, debris, short slow motion
 - Inside views: cross-section with moving particles, camera flies from outside to inside
 
 **Environment:** every shot has a floor or surface plus background props with depth (kitchen counter, stove, cinema seats). No empty dark backdrop.
 
+**Tiny details (add several in every shot):**
+- Floating dust, crumbs, salt grains, sparks
+- Water droplets, oil shine, scratches and stains on surfaces
+- Foreground objects slightly out of focus, contact shadows
+- Secondary motion: things bounce, wobble, settle; nothing stops dead
+- Squash and stretch, anticipation before a big action
+- Small gags that fit the line (a kernel trembling, a piece flying past the lens)
+- Pulsing glow, lens flash on impacts, light flicker from flame
+
 **Look:** procedural textures with bump (noise) on every material, subsurface for food and skin, warm key + cool rim light set per shot, bright contrasting colours, motion blur on fast action.
 
-**Camera:** macro push-ins, top view, low angle, orbit, whip moves between shots. Not only a slow push.
+**Camera:** macro push-ins, top view, low angle, orbit, whip and zoom transitions between shots, shake on impacts. Not only a slow push.
 
-**Captions:** max 3-4 words at a time, key word in a colour.
+**Captions:** max 3-4 words at a time, key word in a colour, small pop-in animation.
 
-**Check before full render:** render one still per shot (add a frame-list option to render() the first time), look for cut-off subjects, hidden captions, flat or dark frames, and fix them. Full render only after that. Claude cannot run bpy in chat, so the user sends the stills as screenshots.
+**Self-check in code before starting:** subject stays inside the frame, captions are not covered, every shot has movement, environment and tiny details. Keep render time reasonable by instancing small particles.
 
 ## Model licences (must allow monetised videos)
 | file | source link | licence |
@@ -73,6 +81,6 @@ Models + captions + audio is not a video. The animation and world must be Claude
 - GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
 - For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
 - Ask the user if more models would help before the full render; they want the best-looking video.
-- Once stills are checked, start the full render without waiting for more approvals.
+- Run the full render directly; no stills step, no approval.
 - Exit code 139 after the last saved frame = bpy crashing on shutdown; render() now ends with os._exit(0).
-- Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook.
+- Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook, including tiny details.
