@@ -37,6 +37,14 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - Only add a scene file; change lib/ only for reusable improvements
 - When an improvement or feedback is final, update the repo and add it under Lessons
 
+## Visual quality bar (from the popcorn short, user rated the graphics as trash)
+Downloaded models + captions + audio is not enough. Claude must add its own work in every scene:
+- A real environment per shot (kitchen, pan and flame, cinema), not an empty dark backdrop
+- Real action that shows the sentence being spoken: deformation, cracking, burst with flying pieces, steam, flame, cross-section with moving parts
+- A new shot or camera move every 2-3 sec, with varied angles (macro, top, inside)
+- Textured, detailed materials and deliberate lighting per shot; no flat single colours
+- Before the full render, show one frame of each key shot (needs a stills list option in render()), even though the earlier rule skips approval for plain re-renders
+
 ## Model licences (must allow monetised videos)
 | file | source link | licence |
 |---|---|---|
@@ -50,3 +58,5 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
 - Ask the user if more models would help before the full render; they want the best-looking video.
 - Run the full render directly; do not wait for stills approval.
+- Exit code 139 after the last saved frame = bpy crashing on shutdown; render() now ends with os._exit(0).
+- Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the visual quality bar.
