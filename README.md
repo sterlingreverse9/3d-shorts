@@ -42,8 +42,11 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 | file | source link | licence |
 |---|---|---|
 | assets/popcornsmall.glb (simplified copy) | https://sketchfab.com/3d-models/popcorn-c2612dddc7034e1b9b590c8cd85a92b5 | CC BY 4.0, credit in description: "Popcorn" by majdsalman (simplified) |
+| assets/corn_kernel.glb | https://sketchfab.com/3d-models/corn-kernel-a68693ef745547bc82a6cce024b648a2 | CC BY 4.0, credit: "corn kernel" by JJJimmyJam |
+| assets/popcorn_box.glb | https://sketchfab.com/3d-models/popcorn-box-ba3aa6fe93b143f693ffd8e463cc61e0 | CC BY 4.0, credit: "Popcorn box" by adLucem |
 
 ## Lessons
 - Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
 - GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
 - For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
+- Ask the user if more models would help before the full render; they want the best-looking video.
