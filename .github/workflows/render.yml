@@ -1,5 +1,9 @@
 name: Render
+# Start by hand, or by changing render.txt ("SCENE MODE NUMBER", e.g. "test stills 1")
 on:
+  push:
+    branches: [main]
+    paths: [render.txt]
   workflow_dispatch:
     inputs:
       scene:
@@ -12,11 +16,33 @@ on:
         default: stills
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scene: ${{ steps.p.outputs.scene }}
+      mode: ${{ steps.p.outputs.mode }}
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          SCENE: ${{ inputs.scene }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ -z "$SCENE" ]; then read -r SCENE MODE REST < render.txt || true; fi
+          if [ "$MODE" = "full" ]; then PARTS="[$(seq -s, 0 19)]"; else MODE=stills; PARTS="[0]"; fi
+          {
+            echo "scene=$SCENE"
+            echo "mode=$MODE"
+            echo "parts=$PARTS"
+          } >> "$GITHUB_OUTPUT"
+
   render:
+    needs: plan
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: ${{ fromJSON(inputs.mode == 'full' && '[0,1,2,3,4]' || '[0]') }}
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,14 +55,14 @@ jobs:
           sudo apt-get install -y libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1
           pip install bpy==4.2.0
       - env:
-          SCENE: ${{ inputs.scene }}
-          MODE: ${{ inputs.mode }}
+          SCENE: ${{ needs.plan.outputs.scene }}
+          MODE: ${{ needs.plan.outputs.mode }}
           PART: ${{ matrix.part }}
         run: |
           if [ "$MODE" = "stills" ]; then
             python "scenes/$SCENE.py" -- stills
           else
-            python "scenes/$SCENE.py" -- chunk "$PART" 5
+            python "scenes/$SCENE.py" -- chunk "$PART" 20
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -44,8 +70,8 @@ jobs:
           path: out/*.png
 
   video:
-    if: inputs.mode == 'full'
-    needs: render
+    if: needs.plan.outputs.mode == 'full'
+    needs: [plan, render]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
