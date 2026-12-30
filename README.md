@@ -39,6 +39,8 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 ## Model licences (must allow monetised videos)
 | file | source link | licence |
 |---|---|---|
+| assets/popcornsmall.glb (simplified copy) | https://sketchfab.com/3d-models/popcorn-c2612dddc7034e1b9b590c8cd85a92b5 | CC BY 4.0, credit in description: "Popcorn" by majdsalman (simplified) |
 
 ## Lessons
 - Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
+- GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
