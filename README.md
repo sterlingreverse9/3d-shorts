@@ -2,14 +2,15 @@
 
 ## Workflow (every new short)
 1. Script: Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below; decide it together with the user.
-2. Audio: user gives the audio to Claude in chat. Audio is NOT uploaded to GitHub.
-3. Video: Claude writes scenes/NAME.py timed to the audio, then starts renders itself by writing render.txt. User approves stills. After the full render, user downloads short.mp4 from Actions > Artifacts and sends it in chat; Claude adds the audio with ffmpeg and returns the final short.
-If the audio is not in that chat, ask the user to attach it again.
+2. 3D models: Claude asks the user for .glb models of the main subjects, with search links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds the rest in code.
+3. Audio: Claude gives the upload link https://github.com/sterlingreverse9/3d-shorts/upload/main/audio ; user uploads NAME.mp3 there AND attaches it in chat (Claude needs it in chat for timing). Repo is public.
+4. Video: Claude writes scenes/NAME.py timed to the audio and starts renders by writing render.txt. User approves stills. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
+If audio/NAME.speed exists (e.g. 1.25), the final video and audio are sped up by that factor.
 
 ## Starting a render
 Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn stills 2` or `popcorn full 3`. Raise NUMBER every time, or the file does not change and nothing starts.
 - stills : 3 frames for approval
-- full : 20 parallel jobs, then one silent MP4 (in Artifacts)
+- full : 20 parallel jobs, then one MP4 with audio (in Artifacts)
 Manual start also works: Actions > Render > Run workflow.
 
 ## Script format
@@ -25,6 +26,7 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - lib/common.py : reusable setup, lights, camera, captions, model import, render
 - scenes/NAME.py : one file per short
 - assets/ : .glb models (note each licence below)
+- audio/ : NAME.mp3 and optional NAME.speed
 - .github/workflows/render.yml : parallel render (Zapier cannot edit it; give the user the text to paste)
 
 ## Rules
@@ -44,3 +46,4 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 ## Lessons
 - Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
 - GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
+- For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
