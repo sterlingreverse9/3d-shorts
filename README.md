@@ -41,3 +41,4 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 |---|---|---|
 
 ## Lessons
+- Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
