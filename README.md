@@ -21,6 +21,7 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - **Base:** the main content. Retention keeps falling, so add a new curiosity bump every few seconds.
 - **CTA (ending):** no generic "like and subscribe". Give a tempting reason to like/comment/share/subscribe.
 - Keep promises made in the hook and CTA; keep facts correct.
+- For "how to make X" topics: go basic to advanced, one part at a time. Each new part fixes a visible problem (board crashes -> add wing -> it flips -> add tail).
 
 ## Structure
 - lib/common.py : reusable setup, lights, camera, captions, model import, render
@@ -69,6 +70,21 @@ Models + captions + audio is not a video. The animation and world must be Claude
 
 **Self-check in code before starting:** subject stays inside the frame, captions are not covered, every shot has movement, environment and tiny details. Keep render time reasonable by instancing small particles.
 
+## Reference quality bar (from "15 Parts That Turn a Wooden Board Into an Airplane")
+Use these in explainer / build-up shorts.
+- **Part labels:** dark box with bold part name + one short line of what it does, thin leader line ending in a dot on the part.
+- **Highlight:** yellow glowing outline on the part being talked about.
+- **Spotlight:** darken and desaturate the background while one control or part is explained.
+- **Motion arrows:** curved or straight arrows showing flip, turn, lift, direction of each control surface.
+- **Assembly:** each new part flies or is lowered into place (crane, snap-in), with dust or bounce.
+- **Inside views:** cowling opens to show the engine, cut-away body shows frame and cables, windows in wings show fuel tanks.
+- **Fail then fix:** show the crash, flip or skid before adding the part that solves it.
+- **Outdoor world:** blue sky with volumetric-looking clouds, hazy horizon, patchwork fields, trees, dense grass, runway with markings and cracks.
+- **Materials:** wood grain; brushed metal with panel lines and rivets; strong accent colour (red) on moving parts; glass windscreen.
+- **Life:** pilot who moves the stick, spinning propeller, gauge needles that move, cockpit point-of-view shot.
+- **Captions:** 2-3 words in a dark rounded box, key word yellow.
+- **Ending:** hero flying shot + end card asking what to build next.
+
 ## Model licences (must allow monetised videos)
 | file | source link | licence |
 |---|---|---|
@@ -84,3 +100,4 @@ Models + captions + audio is not a video. The animation and world must be Claude
 - Run the full render directly; no stills step, no approval.
 - Exit code 139 after the last saved frame = bpy crashing on shutdown; render() now ends with os._exit(0).
 - Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook, including tiny details.
+- User wants higher graphics quality: follow the Reference quality bar (labels, highlights, arrows, assembly, inside views, detailed outdoor world).
