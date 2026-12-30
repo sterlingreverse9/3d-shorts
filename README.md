@@ -4,12 +4,12 @@
 1. Script: Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below; decide it together with the user.
 2. 3D models: Claude asks the user for .glb models of the main subjects, with search links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds the rest in code.
 3. Audio: Claude gives the upload link https://github.com/sterlingreverse9/3d-shorts/upload/main/audio ; user uploads NAME.mp3 there AND attaches it in chat (Claude needs it in chat for timing). Repo is public.
-4. Video: Claude writes scenes/NAME.py timed to the audio and starts renders by writing render.txt. User approves stills. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
+4. Video: Claude writes scenes/NAME.py timed to the audio and starts the FULL render directly by writing render.txt (no stills approval unless the user asks). A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
 If audio/NAME.speed exists (e.g. 1.25), the final video and audio are sped up by that factor.
 
 ## Starting a render
 Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn stills 2` or `popcorn full 3`. Raise NUMBER every time, or the file does not change and nothing starts.
-- stills : 3 frames for approval
+- stills : 3 frames for approval (only when the user asks)
 - full : 20 parallel jobs, then one MP4 with audio (in Artifacts)
 Manual start also works: Actions > Render > Run workflow.
 
@@ -34,7 +34,6 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - One clear subject, close-ups, slow camera push, soft blurred background
 - Subjects must look like the real thing; a plain sphere is only for setup tests
 - Captions in Roman Hinglish
-- Approve stills before a full render
 - Only add a scene file; change lib/ only for reusable improvements
 - When an improvement or feedback is final, update the repo and add it under Lessons
 
@@ -50,3 +49,4 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - GitHub web upload takes max 25 MB: send bigger .glb models in chat, Claude simplifies them, user uploads the small file.
 - For every new short: ask for 3D models first, give the mp3 upload link, and deliver the full short with audio.
 - Ask the user if more models would help before the full render; they want the best-looking video.
+- Run the full render directly; do not wait for stills approval.
