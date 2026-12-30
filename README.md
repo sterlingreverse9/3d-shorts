@@ -2,8 +2,10 @@
 
 ## Workflow (every new short)
 1. Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below.
-2. User generates the audio and sends it to Claude.
-3. Claude makes the full short: scene file timed to the audio, stills approval, full render, audio added.
+2. User generates the audio and sends it to Claude in chat. Audio is NOT uploaded to GitHub.
+3. Claude writes the scene file timed to the audio; user approves stills; user runs the full render.
+4. User downloads short.mp4 from Artifacts and sends it to Claude in chat; Claude adds the audio with ffmpeg and returns the final video.
+If the audio is not in that chat, ask the user to attach it again.
 
 ## Script format
 Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
@@ -18,18 +20,17 @@ Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
 - lib/common.py : reusable setup, lights, camera, captions, model import, render
 - scenes/NAME.py : one file per short
 - assets/ : .glb models (note each licence below)
-- .github/workflows/render.yml : parallel render
+- .github/workflows/render.yml : parallel render (Zapier cannot edit it; give the user the text to paste)
 
 ## Render
 Actions tab > Render > Run workflow > scene name > mode
 - stills : 3 frames for approval
-- full : 5 parallel jobs, then one MP4 (in Artifacts)
-
-The workflow does not add audio yet (to do with the first real short).
+- full : 20 parallel jobs, then one silent MP4 (in Artifacts)
 
 ## Rules
 - 1080x1920, 24 fps
 - One clear subject, close-ups, slow camera push, soft blurred background
+- Subjects must look like the real thing; a plain sphere is only for setup tests
 - Approve stills before a full render
 - Only add a scene file; change lib/ only for reusable improvements
 
