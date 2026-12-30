@@ -15,6 +15,10 @@ on:
         options: [stills, full]
         default: stills
 
+concurrency:
+  group: render
+  cancel-in-progress: true
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -74,14 +78,25 @@ jobs:
     needs: [plan, render]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: frames-*
           path: out
           merge-multiple: true
-      - run: |
+      - env:
+          SCENE: ${{ needs.plan.outputs.scene }}
+        run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          ffmpeg -framerate 24 -i out/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 short.mp4
+          ffmpeg -framerate 24 -i out/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 silent.mp4
+          if [ -f "audio/$SCENE.mp3" ]; then
+            SPEED=$(cat "audio/$SCENE.speed" 2>/dev/null || echo 1)
+            ffmpeg -i silent.mp4 -i "audio/$SCENE.mp3" \
+              -filter_complex "[0:v]setpts=PTS/$SPEED[v];[1:a]atempo=$SPEED[a]" \
+              -map "[v]" -map "[a]" -r 24 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac short.mp4
+          else
+            mv silent.mp4 short.mp4
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: short
