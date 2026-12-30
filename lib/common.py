@@ -9,7 +9,8 @@ def setup(seconds, sky=(0.25, 0.6, 0.85), samples=32):
     s.render.engine = "CYCLES"
     s.cycles.samples = samples
     s.cycles.use_denoising = True
-    s.render.use_persistent_data = True
+    # keep False: persistent data with animated hide_render can segfault (exit 139)
+    s.render.use_persistent_data = False
     s.render.resolution_x, s.render.resolution_y = 1080, 1920
     s.render.fps = FPS
     s.frame_start, s.frame_end = 1, int(seconds * FPS)
