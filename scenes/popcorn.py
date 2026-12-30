@@ -1,7 +1,7 @@
 import os, sys, math, random
 sys.path.insert(0, os.getcwd())
 import bpy
-from mathutils import Vector, noise
+from mathutils import Vector, Matrix
 from lib.common import *
 
 # Times (sec) come from the pauses in the voice-over (55.5 s)
@@ -32,7 +32,7 @@ white = material("puff", (0.93, 0.86, 0.66), 0.85)
 water = material("water", (0.05, 0.35, 0.9), 0.05)
 steam = material("steam", (0.8, 0.82, 0.85), 1.0)
 pan = material("pan", (0.015, 0.015, 0.018), 0.3)
-red = material("bucket", (0.55, 0.01, 0.01), 0.4)
+tip = material("kernel_tip", (0.85, 0.62, 0.22), 0.4)
 
 def kernel_shape(p):
     # teardrop: pointed tip at the bottom, slightly flat front to back
@@ -40,8 +40,35 @@ def kernel_shape(p):
     w = 1 - 0.55 * t ** 2
     return Vector((p.x * 0.66 * w, p.y * 0.45 * w, p.z * 0.82 - 0.12 * t ** 4))
 
+def load_mesh(path, size):
+    """import a .glb and return its mesh, centred at origin, longest side = size"""
+    root = import_model(path, size=size)
+    bpy.context.view_layer.update()
+    parts = [root] + list(root.children_recursive)
+    o = next(p for p in parts if p.type == "MESH")
+    data = o.data.copy()
+    data.transform(o.matrix_world)
+    for p in parts:
+        bpy.data.objects.remove(p)
+    return data
+
+def from_mesh(name, data):
+    o = bpy.data.objects.new(name, data)
+    S.collection.objects.link(o)
+    return o
+
+# "corn kernel" by JJJimmyJam, CC BY 4.0: turned so the pointed tip is down
+kdata = load_mesh("assets/corn_kernel.glb", 1.75)
+kdata.transform(Matrix.Rotation(-math.pi / 2, 4, "Y"))
+kdata.materials.clear()
+kdata.materials.append(hull)
+kdata.materials.append(tip)
+for p in kdata.polygons:
+    p.use_smooth = True
+    p.material_index = 1 if p.center.z < -0.6 else 0
+
 def kernel(name):
-    return mesh_obj(name, hull, kernel_shape)
+    return from_mesh(name, kdata.copy())
 
 # popcorn model: "Popcorn" by majdsalman, CC BY 4.0 (see README)
 template = import_model("assets/popcornsmall.glb", size=1.7)
@@ -97,16 +124,15 @@ leg = mesh_obj("legm", white, lambda p: Vector((p.x * 0.17, p.y * 0.17, p.z * 0.
 leg.parent, leg.location, leg.rotation_euler = pop_leg, (-0.25, 0, -0.75), (0, -0.4, 0)
 
 bucket = empty("bucket")
-bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.55, radius2=0.82, depth=1.1, location=(0, 0, -0.75))
-c = bpy.context.object
-c.data.materials.append(red)
-c.parent = bucket
+# "Popcorn box" by adLucem, CC BY 4.0
+c = from_mesh("box", load_mesh("assets/popcorn_box.glb", 1.5))
+c.parent, c.location = bucket, (0, 0, -0.85)
 for i in range(34):
-    a_, r = random.uniform(0, 6.28), 0.68 * math.sqrt(random.random())
+    a_, r = random.uniform(0, 6.28), 0.34 * math.sqrt(random.random())
     o = popcorn("p", 100 + i)
     o.parent = bucket
-    o.location = (r * math.cos(a_), r * math.sin(a_), -0.1 + (0.68 - r) * 0.75 + random.uniform(-0.05, 0.08))
-    o.scale = (0.3, 0.3, 0.3)
+    o.location = (r * math.cos(a_), r * math.sin(a_), -0.12 + (0.38 - r) * 0.9 + random.uniform(-0.04, 0.06))
+    o.scale = (0.25, 0.25, 0.25)
     o.rotation_euler = [random.uniform(0, 6.28) for _ in range(3)]
 for o in list(template.children) + [template]:
     bpy.data.objects.remove(o)
@@ -131,7 +157,7 @@ shots = [
     (19.04, 36.4, [k_pan, plate] + [q[0] for q in puffs], 9.0, 6.5),
     (36.4, 42.74, [pop_burst], 7.0, 9.0),
     (42.74, 49.51, [pop_leg], 9.0, 8.0),
-    (49.51, END, [bucket], 10.5, 8.5),
+    (49.51, END, [bucket], 9.0, 7.5),
 ]
 
 cam = camera(fstop=0.3)
@@ -243,7 +269,9 @@ for f in range(1, S.frame_end + 1):
     pop_leg.keyframe_insert("location", frame=f)
     pop_leg.keyframe_insert("rotation_euler", frame=f)
 
-    bucket.rotation_euler = (0, 0, 0.25 * (t - 49.51))
+    bucket.location = (0, 0, 0.35)
+    bucket.keyframe_insert("location", frame=f)
+    bucket.rotation_euler = (0, 0, 0.25 * (t - 49.51) - 0.5)
     bucket.keyframe_insert("rotation_euler", frame=f)
 
 render()
