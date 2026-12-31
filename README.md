@@ -91,6 +91,9 @@ Use these in explainer / build-up shorts.
 | assets/popcornsmall.glb (simplified copy) | https://sketchfab.com/3d-models/popcorn-c2612dddc7034e1b9b590c8cd85a92b5 | CC BY 4.0, credit in description: "Popcorn" by majdsalman (simplified) |
 | assets/corn_kernel.glb | https://sketchfab.com/3d-models/corn-kernel-a68693ef745547bc82a6cce024b648a2 | CC BY 4.0, credit: "corn kernel" by JJJimmyJam |
 | assets/popcorn_box.glb | https://sketchfab.com/3d-models/popcorn-box-ba3aa6fe93b143f693ffd8e463cc61e0 | CC BY 4.0, credit: "Popcorn box" by adLucem |
+| assets/plane.glb | https://sketchfab.com/3d-models/ryan-spirit-of-st-louis-a6f46bc2c5dc4b23b964c4519acda401 | CC Attribution, credit: "Ryan Spirit of St. Louis" by helijah |
+| assets/engine.glb | https://sketchfab.com/3d-models/radial-7-cyl-diesel-engine-f5e004dd0ef54ac580b27f04c22b9f40 | CC Attribution, credit: "Radial 7-cyl Diesel Engine" by jxstnxlll |
+| assets/pilot.glb | https://sketchfab.com/3d-models/pilot-world-war-1-018dba3dd728483cbfd76b1a6fa5ab52 | CC Attribution, credit: "Pilot - World War 1" by JohnyxTR |
 
 ## Lessons
 - Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
@@ -101,3 +104,4 @@ Use these in explainer / build-up shorts.
 - Exit code 139 after the last saved frame = bpy crashing on shutdown; render() now ends with os._exit(0).
 - Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook, including tiny details.
 - User wants higher graphics quality: follow the Reference quality bar (labels, highlights, arrows, assembly, inside views, detailed outdoor world).
+- Time captions and shots by detecting pauses in the mp3 (ffmpeg silencedetect) and matching script lines to them.
