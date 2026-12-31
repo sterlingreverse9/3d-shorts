@@ -8,6 +8,29 @@ src = open(os.path.join(HERE, "airplane.py")).read().split("\nCAPS = [")[0]
 src = src.replace("setup(46.84, samples=20)", "setup(57.81, samples=20)")
 exec(src, globals())
 
+# small helpers (same as part 1)
+def show(objs, v):
+    for o in objs:
+        o.hide_render = not v
+
+def tree(o):
+    return [o] + list(o.children_recursive)
+
+def cl(x):
+    return max(0.0, min(1.0, x))
+
+def ease(t, a, b):
+    x = cl((t - a) / (b - a))
+    return x * x * (3 - 2 * x)
+
+def lerp(a, b, k):
+    return Vector(a).lerp(Vector(b), k)
+
+def drop(t, a, start):
+    k = cl((t - a) / 0.45)
+    bounce = math.sin(cl((t - a - .45) / .35) * PI) * 0.08
+    return Vector(start) * (1 - k * k) + Vector((0, 0, bounce))
+
 DUR = 57.81
 S.render.use_motion_blur = True
 S.render.motion_blur_shutter = 0.5
