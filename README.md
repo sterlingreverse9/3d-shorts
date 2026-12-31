@@ -1,8 +1,8 @@
-# 3D Shorts (Zack D style)
+# 3D Shorts (Zack D style, photoreal)
 
 ## Workflow (every new short)
 1. Script: Claude writes an ElevenLabs-ready script (Hindi in Devanagari) using the format below; decide it together with the user.
-2. 3D models: Claude asks the user for .glb models of the main subjects, with search links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds the rest in code.
+2. 3D models: Claude asks the user for .glb models of the main subjects, with exact page links and licence. User sends them in chat or uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (bigger than 25 MB: send in chat, Claude simplifies). Claude builds only simple things in code.
 3. Audio: Claude gives the upload link https://github.com/sterlingreverse9/3d-shorts/upload/main/audio ; user uploads NAME.mp3 there AND attaches it in chat (Claude needs it in chat for timing). Repo is public.
 4. Video: Claude plans a shot list (see Graphics playbook), writes scenes/NAME.py timed to the audio and starts the FULL render directly by writing render.txt. No stills step and no approval. A new render cancels the previous one. The full render adds audio/NAME.mp3 itself; user downloads the finished short.mp4 from Actions > Artifacts.
 If audio/NAME.speed exists (e.g. 1.25), the final video and audio are sped up by that factor.
@@ -12,6 +12,38 @@ Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn full 3`. Raise 
 - full : 20 parallel jobs, then one MP4 with audio (in Artifacts). Default.
 - stills : preview frames, only if the user asks
 Manual start also works: Actions > Render > Run workflow.
+
+## Realism standard (mandatory; wins over anything below)
+The user wants realistic video, not cartoon. Target: looks like real footage.
+
+**What looked cartoon in the landing short (never repeat)**
+- Trees made of green balls, flat plain grass, simple sky
+- Plane built from smooth shapes in code
+- Cockpit as a flat board with gauges, floating with no cabin around it
+- Stylized cartoon character; thin line speed streaks and dash airflow
+
+**Assets**
+- Every visible object is a detailed PBR model (colour, roughness, normal maps) or a scanned asset. No stylized or low-poly models. No code-built hero objects or props.
+- Main subject: one high-detail model with separate moving parts (and real interior if a shot goes inside). Check this before choosing it.
+- Sky and light: a real HDRI. Ground, road, grass, rock: photo-scanned PBR textures. Trees and grass: real models, instanced.
+- Use Poly Haven (CC0) for HDRIs, textures and props; the render job can download them at run time.
+- Humans: realistic models with natural poses. If none is good enough, show hands only, a far figure, or no human.
+
+**Look**
+- Cycles with denoising, enough samples that there is no noise or flicker (start at 64, adjust to render time).
+- Filmic/AgX view transform for the 3D pass; sun direction matches the HDRI.
+- Surfaces get wear: dirt, scratches, oil, tyre marks, panel lines, uneven roughness.
+- Real scale in metres, real camera lenses, correct depth of field and motion blur.
+
+**Motion**
+- Physics-like weight: acceleration, suspension compression on touchdown, small camera shake as if hand-held or mounted.
+- Smoke, dust and tyre smoke as soft volumes or alpha sprites.
+
+**Explanations**
+- Labels, arrows and captions stay as a thin clean overlay on top of the realistic picture. Use few at a time.
+
+**Honesty**
+- If a shot cannot look real with the available assets or render time, say so before rendering and change the shot.
 
 ## Script format
 Viewer is doom-scrolling and will swipe if bored. Target length: 40-45 sec.
@@ -58,11 +90,11 @@ Models + captions + audio is not a video. The animation and world must be Claude
 - Water droplets, oil shine, scratches and stains on surfaces
 - Foreground objects slightly out of focus, contact shadows
 - Secondary motion: things bounce, wobble, settle; nothing stops dead
-- Squash and stretch, anticipation before a big action
+- Anticipation before a big action
 - Small gags that fit the line (a kernel trembling, a piece flying past the lens)
 - Pulsing glow, lens flash on impacts, light flicker from flame
 
-**Look:** procedural textures with bump (noise) on every material, subsurface for food and skin, warm key + cool rim light set per shot, bright contrasting colours, motion blur on fast action.
+**Look:** PBR textures with bump on every material, subsurface for food and skin, warm key + cool rim light set per shot, natural real-world colours, motion blur on fast action.
 
 **Camera:** macro push-ins, top view, low angle, orbit, whip and zoom transitions between shots, shake on impacts. Not only a slow push.
 
@@ -108,7 +140,7 @@ Use these in explainer / build-up shorts.
 - **Assembly:** each new part flies or is lowered into place (crane, snap-in), with dust or bounce.
 - **Inside views:** cowling opens to show the engine, cut-away body shows frame and cables, windows in wings show fuel tanks.
 - **Fail then fix:** show the crash, flip or skid before adding the part that solves it.
-- **Outdoor world:** blue sky with volumetric-looking clouds, hazy horizon, patchwork fields, trees, dense grass, runway with markings and cracks.
+- **Outdoor world:** blue sky with realistic clouds, hazy horizon, patchwork fields, trees, dense grass, runway with markings and cracks.
 - **Materials:** wood grain; brushed metal with panel lines and rivets; strong accent colour (red) on moving parts; glass windscreen.
 - **Life:** pilot who moves the stick, spinning propeller, gauge needles that move, cockpit point-of-view shot.
 - **Captions:** 2-3 words in a dark rounded box, key word yellow.
@@ -142,3 +174,4 @@ Use these in explainer / build-up shorts.
 - Give exact model page links, never "search for it".
 - Upload the final audio BEFORE render.txt is written: the video job checks out the commit that started the run.
 - Phone uploads failed for large GLBs: shrink textures to 1024 px first (20 MB -> 5 MB).
+- Landing short was rated good, but the user wants future videos realistic, not cartoon: follow the Realism standard.
