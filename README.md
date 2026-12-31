@@ -70,6 +70,35 @@ Models + captions + audio is not a video. The animation and world must be Claude
 
 **Self-check in code before starting:** subject stays inside the frame, captions are not covered, every shot has movement, environment and tiny details. Keep render time reasonable by instancing small particles.
 
+## Quality upgrades (mandatory for every topic)
+**Framing**
+- Frame 1 shows the main subject large, bright and recognisable. It must read as a thumbnail with the sound off.
+- The subject fills 60-80% of the frame width. Compute each camera distance from the subject's bounding box in code, never by guess.
+
+**Everything named must be visible**
+- When the voice or a label names a thing, that thing is on screen, unblocked and large. Anything inside another object needs a cut-away, see-through shell or opening.
+- Check in code (ray cast from camera to label anchor, on several frames) and fix failures before rendering.
+
+**World**
+- No primitive shape may stand in for a real object, in background props too: build irregular forms with detail or use licensed models.
+- Three depth layers in every shot: soft foreground, sharp subject, detailed background. No large bare floor or wall.
+- Props and surfaces vary in size, rotation and colour. Every set matches its location; no object floats in an unrelated place.
+
+**Effects and materials**
+- Dust, smoke, steam and splashes are soft, semi-transparent and fading (volume or alpha sprites), never solid balls.
+- Check texture scale on each shape: curved surfaces must not get stretched or speckled patterns. Imported models with no material get one.
+- Arrows and outlines are thick, 3D, animated, and never cover the thing they explain.
+
+**Camera and continuity**
+- Depth of field and motion blur are required. Draw captions and labels as a separate overlay pass so they stay sharp.
+- One subject keeps one design through the whole video. A change of look happens on screen as a transformation, never as a sudden swap.
+- Every appearance or disappearance has a transition (fly in, build, morph, wipe). Vary shot type so two neighbouring shots never look alike.
+- Humans and hands act (grip, point, react) and never just stand.
+
+**Sound**
+- Add a sound effect on each impact, assembly and transition, plus quiet licensed or self-made music under the voice.
+- Final mix about -14 LUFS, peaks below -1 dB. Claude mixes it in chat; the user uploads that file as audio/NAME.mp3.
+
 ## Reference quality bar (from "15 Parts That Turn a Wooden Board Into an Airplane")
 Use these in explainer / build-up shorts.
 - **Part labels:** dark box with bold part name + one short line of what it does, thin leader line ending in a dot on the part.
@@ -105,3 +134,4 @@ Use these in explainer / build-up shorts.
 - Graphics feedback on the popcorn short: just placing models with captions looks bad. Follow the Graphics playbook, including tiny details.
 - User wants higher graphics quality: follow the Reference quality bar (labels, highlights, arrows, assembly, inside views, detailed outdoor world).
 - Time captions and shots by detecting pauses in the mp3 (ffmpeg silencedetect) and matching script lines to them.
+- A written rule that the scene code skips does not count: check every Quality upgrades point against the code before starting a render.
