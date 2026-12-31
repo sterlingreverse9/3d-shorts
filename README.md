@@ -123,6 +123,9 @@ Use these in explainer / build-up shorts.
 | assets/plane.glb | https://sketchfab.com/3d-models/ryan-spirit-of-st-louis-a6f46bc2c5dc4b23b964c4519acda401 | CC Attribution, credit: "Ryan Spirit of St. Louis" by helijah |
 | assets/engine.glb | https://sketchfab.com/3d-models/radial-7-cyl-diesel-engine-f5e004dd0ef54ac580b27f04c22b9f40 | CC Attribution, credit: "Radial 7-cyl Diesel Engine" by jxstnxlll |
 | assets/pilot.glb | https://sketchfab.com/3d-models/pilot-world-war-1-018dba3dd728483cbfd76b1a6fa5ab52 | CC Attribution, credit: "Pilot - World War 1" by JohnyxTR |
+| assets/girl.glb (smaller textures) | https://sketchfab.com/3d-models/free-stylized-cartoon-girl-rigged-character-dcaa822909ae4e04ad7eb85bc371a8c4 | CC BY 4.0, credit: "Free Stylized Cartoon Girl Rigged Character" by Canino3d |
+| assets/hangar.glb (smaller textures, runway removed) | https://sketchfab.com/3d-models/runway-and-hangar-cf6a8925f591421a9b82c28c61ad4c47 | CC BY 4.0, credit: "Runway and Hangar" by Derek.Dziedzic |
+| assets/cockpit.glb (smaller textures, used as parked Spitfire) | https://sketchfab.com/3d-models/spitfire-with-cockpit-v3-ffc34b5d88554d9c8f637ea8feed12ad | CC BY 4.0, credit: "Spitfire with cockpit V3" by TonyWony |
 
 ## Lessons
 - Script for ElevenLabs: give plain spoken text only, with no Hook/Connector/Base/CTA labels or headings.
@@ -135,3 +138,7 @@ Use these in explainer / build-up shorts.
 - User wants higher graphics quality: follow the Reference quality bar (labels, highlights, arrows, assembly, inside views, detailed outdoor world).
 - Time captions and shots by detecting pauses in the mp3 (ffmpeg silencedetect) and matching script lines to them.
 - A written rule that the scene code skips does not count: check every Quality upgrades point against the code before starting a render.
+- Script tone the user liked (landing short): rude roast-style hook to the viewer, explain the why of each step, show the viewer making mistakes, end with a punchline plus subscribe threat. A longer length (57 sec) was accepted for it.
+- Give exact model page links, never "search for it".
+- Upload the final audio BEFORE render.txt is written: the video job checks out the commit that started the run.
+- Phone uploads failed for large GLBs: shrink textures to 1024 px first (20 MB -> 5 MB).
