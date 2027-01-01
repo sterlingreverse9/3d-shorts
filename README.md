@@ -100,6 +100,13 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 | assets/girl.glb | https://sketchfab.com/3d-models/free-stylized-cartoon-girl-rigged-character-dcaa822909ae4e04ad7eb85bc371a8c4 | CC BY 4.0, "Free Stylized Cartoon Girl Rigged Character" by Canino3d (stylized: do not reuse) |
 | assets/hangar.glb | https://sketchfab.com/3d-models/runway-and-hangar-cf6a8925f591421a9b82c28c61ad4c47 | CC BY 4.0, "Runway and Hangar" by Derek.Dziedzic |
 | assets/cockpit.glb | https://sketchfab.com/3d-models/spitfire-with-cockpit-v3-ffc34b5d88554d9c8f637ea8feed12ad | CC BY 4.0, "Spitfire with cockpit V3" by TonyWony |
+| assets/panzer_iv (1).glb | https://sketchfab.com/3d-models/panzer-iv-098195c920b645e3af7ae7a744caeda2 | CC BY, "Panzer IV" by Greg McKechnie (textures recompressed) |
+| assets/panzer_iv_tank_with_interior_rigged.glb | https://sketchfab.com/3d-models/panzer-iv-tank-with-interior-rigged-b9d3e6fecae24d3d9f68cc806ec8d2fc | NON-COMMERCIAL free use, by LuiWolff: needs the author's permission for monetised video (user handles) |
+| assets/hand_with_gloves.glb | https://sketchfab.com/3d-models/hand-with-gloves-5a6a434b8ec943ffacc581358781eecb | listed as CC BY (check page), by JUST |
+| assets/forest_house_ruin (1).glb | https://sketchfab.com/3d-models/forest-house-ruin-d19549af2c6c45638cedaa70f805414b | listed as CC BY (check page), by matousekfoto (geometry data compacted) |
+| assets/set_of_4_concrete_rubble_chunks.glb | https://sketchfab.com/3d-models/set-of-4-concrete-rubble-chunks-0d654a6e33624665ad20c5191f5d9d95 | listed as CC BY (check page), by matousekfoto |
+| assets/pile_of_brick_3d_scan.glb | https://sketchfab.com/3d-models/pile-of-brick-3d-scan-d2bf6fa937e6452c87c7b56ce51901a5 | listed as CC BY (check page), by grafi |
+| assets/a_pile_of_sand.glb | https://sketchfab.com/3d-models/a-pile-of-sand-107f6a1f6aa74449bcd32ef136311d86 | listed as CC BY (check page), by 3dhdscan |
 
 ## Lessons
 - Models with captions alone look bad: the animation and world carry the video.
@@ -111,3 +118,6 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 - The video job checks out the commit that started the run: upload audio first.
 - Exit code 139 after the last frame = bpy crashing on shutdown; end with os._exit(0).
 - Interior shots came out pitch black or blocked by stowage inside a closed hull. For any interior: cut away the outer shell and clutter, add a fill light that follows the camera, and preview every camera against the real geometry (a small software rasterizer in chat works without Blender) before rendering.
+- Human hands came out giant and covered the controls; one shot went black. Preview with the REAL posed mesh at its final scale, not simple stand-in shapes. Hands must stay small in frame and never between camera and the thing being explained.
+- A job killed at the 6 hour limit uploads nothing: ALL its frames are lost, not only the unfinished ones. Split into about 80 chunks (render.yml, 20 run at once) so no job gets near the limit. To recover, render only the missing frames in a separate workflow and merge them with the old run's artifacts.
+- On a phone, say exactly which buttons to press and count missing frames from the chunk lists before promising a fix.
