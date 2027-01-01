@@ -1,1 +1,1 @@
-tank full 3
+grenade full 4
