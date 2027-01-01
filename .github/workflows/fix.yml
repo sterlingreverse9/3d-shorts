@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        f: [1033, 1053, 1068, 1073, 1088]
+        i: [7, 27, 47, 67, 87, 107, 127, 147, 167, 187, 12, 32, 52, 72, 92, 112, 132, 152, 172, 192]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,10 +20,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1
           pip install bpy==4.2.0
-      - run: python scenes/tank.py -- chunk $(( ${{ matrix.f }} - 1 )) 1088
+      - run: python scenes/tank.py -- chunk ${{ matrix.i }} 200
       - uses: actions/upload-artifact@v4
         with:
-          name: fix-${{ matrix.f }}
+          name: fix-${{ matrix.i }}
           path: out/*.png
   video:
     needs: frame
@@ -47,6 +47,7 @@ jobs:
           path: out
           merge-multiple: true
       - run: |
+          echo "frames: $(ls out/*.png | wc -l)"
           test $(ls out/*.png | wc -l) -eq 1088
           sudo apt-get update && sudo apt-get install -y ffmpeg
           ffmpeg -framerate 24 -i out/%04d.png -i audio/tank.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac short.mp4
