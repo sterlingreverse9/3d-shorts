@@ -2,6 +2,16 @@
 
 These instructions apply to EVERY short, whatever the topic. Goal: it looks like real footage, with the explanation laid cleanly on top.
 
+## Never repeat (mandatory for every short; tick each one before render)
+1. **Preview with the real thing.** Check every camera against the real posed meshes at their final scale, never simple stand-in shapes. A small software rasterizer in chat works without Blender.
+2. **Nothing blocks the subject.** Hands, characters, props, walls and clutter stay out of the line between camera and the thing being explained. Hands stay small in frame.
+3. **No black or blurred-out shot.** Camera is never inside a mesh. Every interior or enclosed shot uses a cut-away and a fill light that follows the camera.
+4. **Test what cannot be previewed.** Say plainly what was not tested. Check names of bones, parts and sockets against the real files before the render starts.
+5. **No job near 6 hours.** A killed job uploads nothing and loses ALL its frames. Use about 80 chunks (20 run at once); estimate from the first finished frames.
+6. **Recover, do not restart.** Count missing or bad frames from the chunk lists, re-render only those in a separate workflow and merge them with the old run's artifacts.
+7. **Review before "done".** Check frames across the whole video and run black-frame detection; say honestly if it should not be uploaded yet.
+8. **Instructions to the user** on a phone name the exact link and buttons.
+
 ## Core principles
 1. **Real beats stylized.** No cartoon look: no low-poly, toon or flat models, no candy colours, no rubbery motion.
 2. **Models first, code last.** Every visible object comes from the most detailed licensed model or scan available. Code is for animation, cameras, lights, placement, effects and overlays. Build an object in code only if no usable model exists and it is small or far away, and tell the user which one and why.
@@ -79,6 +89,7 @@ Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn full 3`. Raise 
 - full: 20 parallel jobs, then one MP4 with audio (Actions > Artifacts). Default.
 - stills: preview frames, only if the user asks.
 Manual start: Actions > Render > Run workflow.
+Before the next full render, change render.yml to about 80 chunks (rule 5 above).
 
 ## Structure
 - lib/common.py: reusable setup, lights, camera, captions, model import, render
@@ -117,7 +128,4 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 - Script tone the user liked once (roast style): rude playful hook, show the viewer's mistakes, explain why, punchline plus subscribe threat. Use only if it fits the topic or the user asks.
 - The video job checks out the commit that started the run: upload audio first.
 - Exit code 139 after the last frame = bpy crashing on shutdown; end with os._exit(0).
-- Interior shots came out pitch black or blocked by stowage inside a closed hull. For any interior: cut away the outer shell and clutter, add a fill light that follows the camera, and preview every camera against the real geometry (a small software rasterizer in chat works without Blender) before rendering.
-- Human hands came out giant and covered the controls; one shot went black. Preview with the REAL posed mesh at its final scale, not simple stand-in shapes. Hands must stay small in frame and never between camera and the thing being explained.
-- A job killed at the 6 hour limit uploads nothing: ALL its frames are lost, not only the unfinished ones. Split into about 80 chunks (render.yml, 20 run at once) so no job gets near the limit. To recover, render only the missing frames in a separate workflow and merge them with the old run's artifacts.
-- On a phone, say exactly which buttons to press and count missing frames from the chunk lists before promising a fix.
+- Past failures behind the "Never repeat" list: interior shots pitch black or hidden by stowage; giant hands covering controls after previewing with thin stand-ins; one black shot; two jobs killed at 6 hours, losing 109 frames.
