@@ -110,3 +110,4 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 - Script tone the user liked once (roast style): rude playful hook, show the viewer's mistakes, explain why, punchline plus subscribe threat. Use only if it fits the topic or the user asks.
 - The video job checks out the commit that started the run: upload audio first.
 - Exit code 139 after the last frame = bpy crashing on shutdown; end with os._exit(0).
+- Interior shots came out pitch black or blocked by stowage inside a closed hull. For any interior: cut away the outer shell and clutter, add a fill light that follows the camera, and preview every camera against the real geometry (a small software rasterizer in chat works without Blender) before rendering.
