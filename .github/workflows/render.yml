@@ -34,7 +34,7 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           if [ -z "$SCENE" ]; then read -r SCENE MODE REST < render.txt || true; fi
-          if [ "$MODE" = "full" ]; then PARTS="[$(seq -s, 0 19)]"; else MODE=stills; PARTS="[0]"; fi
+          if [ "$MODE" = "full" ]; then PARTS="[$(seq -s, 0 79)]"; else MODE=stills; PARTS="[0]"; fi
           {
             echo "scene=$SCENE"
             echo "mode=$MODE"
@@ -45,6 +45,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
@@ -66,7 +67,7 @@ jobs:
           if [ "$MODE" = "stills" ]; then
             python "scenes/$SCENE.py" -- stills
           else
-            python "scenes/$SCENE.py" -- chunk "$PART" 20
+            python "scenes/$SCENE.py" -- chunk "$PART" 80
           fi
       - uses: actions/upload-artifact@v4
         with:
