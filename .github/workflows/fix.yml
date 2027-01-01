@@ -1,0 +1,56 @@
+name: Fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        f: [1033, 1053, 1068, 1073, 1088]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libxrender1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libgl1 libegl1
+          pip install bpy==4.2.0
+      - run: python scenes/tank.py -- chunk $(( ${{ matrix.f }} - 1 )) 1088
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fix-${{ matrix.f }}
+          path: out/*.png
+  video:
+    needs: frame
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: old
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "id=$(gh run list --workflow render.yml --commit 5893ebb835e971dd3fe27726b7fadb03510c8219 --json databaseId -q '.[0].databaseId')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: out
+          merge-multiple: true
+          run-id: ${{ steps.old.outputs.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fix-*
+          path: out
+          merge-multiple: true
+      - run: |
+          test $(ls out/*.png | wc -l) -eq 1088
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -framerate 24 -i out/%04d.png -i audio/tank.mp3 -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac short.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: short.mp4
