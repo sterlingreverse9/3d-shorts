@@ -1,1 +1,1 @@
-grenade full 4
+lock full 5
