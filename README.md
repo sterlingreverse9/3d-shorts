@@ -2,6 +2,46 @@
 
 These instructions apply to EVERY short, whatever the topic. Goal: it looks like real footage, with the explanation laid cleanly on top, and the viewer watches to the end.
 
+## Quality level 2 (mandatory for every new short; overrides anything lower below)
+The user wants higher quality in every new short and accepts longer render time. Never trade quality for speed; only the 6 hour job limit and honesty about cost still apply.
+
+**Render settings**
+- 192 samples minimum (256 for metal, glass, liquid or close-ups), adaptive threshold about 0.01, denoise with albedo and normal passes, motion blur on anything that moves.
+- AgX for the 3D pass. Export H.264 CRF 16-18, AAC 192k or higher.
+- Split into enough chunks that no job passes about 4 hours.
+
+**Materials**
+- PBR texture sets (colour, roughness, metallic, normal) from the model or Poly Haven. Procedural noise only for faint variation.
+- Bump must be barely visible at close-up. If metal looks like crumpled foil, paper or stone, it is wrong. Machined metal is smooth with fine scratches and soft wear.
+- Parts of different materials must be clearly different in colour and roughness.
+- Bevel hard edges on every code-built part.
+
+**Geometry and cut-aways**
+- Cut faces must be clean solid surfaces. No fill faces spanning holes or bores, no shattered triangles, no see-through black gaps. Never run an automatic fill on a non-closed mesh without checking the result; a clean open shell with thickness is better than a wrong cap.
+- Check every cut mesh from every camera used, including end-on views.
+- Nothing floats: every part, including mechanisms, guides and stands, visibly touches or mounts to something, inside its real surroundings (a lock in a door, a wheel on a car).
+- Code-built stand-ins must look manufactured (bevels, screws, grooves), never a plain block or bar. Ask for a real model first.
+
+**Lighting and world**
+- Three point setup plus HDRI, with rim light to separate the subject and small moving highlights on metal.
+- A real, detailed background matching where the object is used, softly out of focus. No flat grey wall, no large empty floor or table (more than about a quarter of the frame).
+
+**Camera and editing**
+- A new angle or shot size every 2-4 sec. The same framing never covers more than 6 sec of the video.
+- Macro close-ups for the key detail; at least one shot that shows the real object in real life.
+- Frame 1: subject fully readable, not cut off by the frame edge.
+
+**Overlays**
+- Check every caption and label glyph in a real render: no triangles or blobs. Do not make outlines with curve offset (it broke letters M and O); use shifted outline copies or a stroked compositing pass.
+- Labels at least 64 px, each with a leader line to its part, never on top of the part. Captions never overlap the subject. All text inside the caption safe box.
+
+**Sound**
+- Master to -14 LUFS (within 0.5), true peak -1 dB or lower.
+
+**Quality check (no user approval step)**
+- The chat rasterizer only checks framing and timing; it cannot show materials, cut faces, lighting or fonts. Before the full render, also run a few frames in the real engine (Modal or a smoke job) for errors and exposure, and look at them whenever the images can be viewed. If they cannot be viewed, say so.
+- After the full render, review full-size frames (not only thumbnails) from every shot, fix the defects and re-render only the bad frames.
+
 ## Never repeat (mandatory for every short; tick each one before render)
 1. **Preview with the real thing.** Check every camera against the real posed meshes at their final scale, never simple stand-in shapes. A small software rasterizer in chat works without Blender.
 2. **Nothing blocks the subject.** Hands, characters, props, walls and clutter stay out of the line between camera and the thing being explained. Hands stay small in frame.
@@ -66,7 +106,7 @@ If audio/NAME.speed exists (e.g. 1.25), final video and audio are sped up by tha
 
 **Humans:** realistic models with natural poses that act (grip, look, react). If no good one exists, show hands only, a distant figure, or no human.
 
-**Render:** Cycles, AgX or Filmic for the 3D pass, denoising, start at 64 samples with no visible noise or flicker, 1080x1920, 24 fps. Jobs must finish within GitHub's 6 hour job limit: estimate from the first job.
+**Render:** Cycles, AgX or Filmic for the 3D pass, denoising, samples as in Quality level 2 with no visible noise or flicker, 1080x1920, 24 fps. Jobs must finish within GitHub's 6 hour job limit: estimate from the first job.
 
 **Sound:** realistic effects on every action and impact, ambience for the location, quiet licensed or self-made music; about -14 LUFS, peaks below -1 dB.
 
@@ -200,6 +240,7 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 | assets/grenade_m67.glb | https://sketchfab.com/3d-models/grenade-m67-aed63c3b9ab34404877f99b6e14f4b68 | CC BY (check page), by Zahar Kobyakov |
 | assets/mannequin.glb | https://sketchfab.com/3d-models/testmodel-74ea2edb9aa746ec99c77376d83ea09c | CC BY 4.0, "Testmodel" by 3dmij.nl (decimated) |
 | assets/scrap_metal.glb | https://sketchfab.com/3d-models/scrap-metal-ce3d5dd852bf404085720fd9f885573a | CC BY (check page), by Skipperino |
+| assets/lock_cylinder.glb | https://sketchfab.com/3d-models/lock-cylinder-1217888924d14cb9b85ea404df42136d | CC BY 4.0, "Lock cylinder" by RX10 (springs decimated) |
 
 ## Lessons
 - Models with captions alone look bad: the animation and world carry the video.
@@ -214,3 +255,5 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 - The video job checks out the commit that started the run: upload audio first.
 - Exit code 139 after the last frame = bpy crashing on shutdown; end with os._exit(0).
 - Past failures behind the "Never repeat" list: interior shots pitch black or hidden by stowage; giant hands covering controls after previewing with thin stand-ins; one black shot; two jobs killed at 6 hours, losing 109 frames.
+- A good model with real internal parts (separate pins, springs, cam) made a mechanism explainer work: look for models with moving parts first.
+- Review of that video found defects the rough preview could not show: auto-filled cut caps drew flat plates across springs and shattered an end face; strong procedural bump made metal look like foil; curve-offset outlines broke letters; one framing and an empty table filled much of the video; code-built bolt and stand looked like floating blocks. Follow Quality level 2.
