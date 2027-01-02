@@ -12,6 +12,18 @@ These instructions apply to EVERY short, whatever the topic. Goal: it looks like
 7. **Review before "done".** Check frames across the whole video and run black-frame detection; say honestly if it should not be uploaded yet.
 8. **Instructions to the user** on a phone name the exact link and buttons.
 
+## Quality bar (every shot, every topic)
+1. **Stills before full render.** Render one frame per shot (stills mode), check every image with the whole scene in it, fix, then start the full render. Checking framing by maths alone is not a preview.
+2. **The payoff effect must look real.** Explosions, fire, water, smoke, breaking: use a ready-made simulation or asset (VDB, sprite footage, scan), layered with debris, dust, light and ground marks. Prove it in a still. A plain code-made cloud is not acceptable for a hero moment.
+3. **Every shot has visible action and a clear subject.** No shot where nothing happens for more than 1 second. The subject is never a tiny dot (unless small size is the point) and never a wall of texture.
+4. **Keep the camera clear of props.** A cover, wall or rubble shot shows the whole prop, what it protects and where the threat is.
+5. **No visible texture tiling.** Wide and top views need mixed ground materials, large-scale colour variation, scattered real objects and horizon detail.
+6. **Cut-aways look manufactured, not like toys.** Thick cut edges, several real textured layers or parts, labels; no plain balls and bars.
+7. **Small things must read.** Fragments, sparks and drops need real shapes, motion blur or trails and a size reference.
+8. **People act.** A human who only stands stiff adds nothing: use a rigged, animated model or leave the human out.
+9. **Captions readable on a phone.** Large bold text (about 110 px or more on 1080 wide), thick outline, never over the subject.
+10. **Loop frame is physically sensible.** Last frame matches frame 1 with nothing floating.
+
 ## Core principles
 1. **Real beats stylized.** No cartoon look: no low-poly, toon or flat models, no candy colours, no rubbery motion.
 2. **Models first, code last.** Every visible object comes from the most detailed licensed model or scan available. Code is for animation, cameras, lights, placement, effects and overlays. Build an object in code only if no usable model exists and it is small or far away, and tell the user which one and why.
@@ -24,9 +36,10 @@ These instructions apply to EVERY short, whatever the topic. Goal: it looks like
 3. **Asset list:** Claude lists EVERY visible object (hero subject, parts, humans, environment, background props, ground, sky, effects) and asks the user for all the models in one go, with exact page links and licence (never "search for it"). Mark each must-have or nice-to-have.
 4. User uploads to https://github.com/sterlingreverse9/3d-shorts/upload/main/assets (one file at a time, max 25 MB; bigger: send in chat, Claude shrinks it).
 5. **Audio:** Claude mixes voice, effects and music in chat and the user uploads that file at https://github.com/sterlingreverse9/3d-shorts/upload/main/audio as NAME.mp3. First the user attaches the voice file in chat (needed for timing).
-6. **Render:** Claude writes a shot table (time, voiceover, visual, camera, sound), then scenes/NAME.py timed to the audio, and starts the FULL render by writing render.txt. No stills step, no approval. Audio must be uploaded before render.txt is written.
-7. **Review:** user sends the MP4 in chat; Claude checks frames across the whole video, reports problems honestly and fixes them.
-8. **After upload:** user sends "viewed vs swiped away", average percentage viewed and the retention graph; see Measure and improve.
+6. **Stills:** Claude writes a shot table (time, voiceover, visual, camera, sound) and scenes/NAME.py timed to the audio, renders stills (one per shot), the user sends them in chat, Claude fixes what is weak.
+7. **Render:** start the FULL render by writing render.txt. Audio must be uploaded before render.txt is written.
+8. **Review:** user sends the MP4 in chat; Claude checks frames across the whole video, reports problems honestly and fixes them.
+9. **After upload:** user sends "viewed vs swiped away", average percentage viewed and the retention graph; see Measure and improve.
 
 If audio/NAME.speed exists (e.g. 1.25), final video and audio are sped up by that factor.
 
@@ -37,7 +50,7 @@ If audio/NAME.speed exists (e.g. 1.25), final video and audio are sped up by tha
 - Interiors are modelled if any shot goes inside or cuts it open.
 - Licence allows monetised videos (CC0 or CC BY; no NC). Record it in the table below.
 - Sources: Sketchfab, and Poly Haven (CC0) for HDRIs, textures, plants, rocks and props; the render job can download Poly Haven files at run time.
-- If a file is too big, shrink textures to 2048 px first, 1024 px only if still too big. Keep the geometry.
+- If a file is too big, shrink textures to 2048 px first, 1024 px only if still too big. Keep the geometry where possible; very dense raw scans may be decimated.
 
 ## Realism standard
 **Light and sky:** a real HDRI matching the location and time of day; sun direction matches it. Indoors: motivated lights (window, lamp, stove). Soft contact shadows, reflections on glossy things.
@@ -154,10 +167,9 @@ Rewrite weak parts before presenting.
 
 ## Starting a render
 Write one line to render.txt: `SCENE MODE NUMBER`, e.g. `popcorn full 3`. Raise NUMBER every time, or nothing starts. A new render cancels the previous one.
-- full: 20 parallel jobs, then one MP4 with audio (Actions > Artifacts). Default.
-- stills: preview frames, only if the user asks.
+- full: parallel jobs (render.yml has about 80 chunks), then one MP4 with audio (Actions > Artifacts).
+- stills: preview frames; run before every full render.
 Manual start: Actions > Render > Run workflow.
-Before the next full render, change render.yml to about 80 chunks (rule 5 above).
 
 ## Structure
 - lib/common.py: reusable setup, lights, camera, captions, model import, render
@@ -186,6 +198,9 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 | assets/set_of_4_concrete_rubble_chunks.glb | https://sketchfab.com/3d-models/set-of-4-concrete-rubble-chunks-0d654a6e33624665ad20c5191f5d9d95 | listed as CC BY (check page), by matousekfoto |
 | assets/pile_of_brick_3d_scan.glb | https://sketchfab.com/3d-models/pile-of-brick-3d-scan-d2bf6fa937e6452c87c7b56ce51901a5 | listed as CC BY (check page), by grafi |
 | assets/a_pile_of_sand.glb | https://sketchfab.com/3d-models/a-pile-of-sand-107f6a1f6aa74449bcd32ef136311d86 | listed as CC BY (check page), by 3dhdscan |
+| assets/grenade_m67.glb | https://sketchfab.com/3d-models/grenade-m67-aed63c3b9ab34404877f99b6e14f4b68 | CC BY (check page), by Zahar Kobyakov |
+| assets/mannequin.glb | https://sketchfab.com/3d-models/testmodel-74ea2edb9aa746ec99c77376d83ea09c | CC BY 4.0, "Testmodel" by 3dmij.nl (decimated) |
+| assets/scrap_metal.glb | https://sketchfab.com/3d-models/scrap-metal-ce3d5dd852bf404085720fd9f885573a | CC BY (check page), by Skipperino |
 
 ## Lessons
 - Models with captions alone look bad: the animation and world carry the video.
@@ -195,6 +210,7 @@ When an improvement or feedback is final, update the repo and add it under Lesso
 - Time captions and shots from pauses in the mp3 (ffmpeg silencedetect) matched to script lines.
 - Script tone the user liked once (roast style): rude playful hook, show the viewer's mistakes, explain why, punchline. Use only if it fits the topic or the user asks.
 - Views were weak and the user judged script and visual hook as the problem: follow the Retention blueprint and run its self-check before any asset work.
+- A full render without stills gave weak quality and detail: code-made explosion barely visible, empty slow-motion shot, tiled ground, camera pressed into a brick prop, toy-like cut-away, small captions. Follow the Quality bar.
 - The video job checks out the commit that started the run: upload audio first.
 - Exit code 139 after the last frame = bpy crashing on shutdown; end with os._exit(0).
 - Past failures behind the "Never repeat" list: interior shots pitch black or hidden by stowage; giant hands covering controls after previewing with thin stand-ins; one black shot; two jobs killed at 6 hours, losing 109 frames.
